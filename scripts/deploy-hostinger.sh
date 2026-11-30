@@ -7,6 +7,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DOMAIN_ROOT="$(cd "$ROOT/.." && pwd)"
 PUBLIC_HTML="${DOMAIN_ROOT}/public_html"
 
+if [[ "$ROOT" == "$PUBLIC_HTML" || "$(basename "$ROOT")" == "public_html" ]]; then
+    echo "Deploy dihentikan. Jangan pull di public_html. Masuk ke folder stepup dulu." >&2
+    exit 1
+fi
+
 cd "$ROOT"
 
 echo "==> git pull"
@@ -68,7 +73,7 @@ fi
 
 # Salinan aplikasi yang tersasar di folder web. Subdomain (b1lboard) dan unggahan tidak ikut terhapus.
 for junk in \
-    app artisan bootstrap composer.json composer.lock config database deploy.sh \
+    app artisan bootstrap composer.json composer.lock config database deploy.sh deploy.ps1 \
     design-system package.json phpunit.xml public README.md resources routes \
     scripts storage tests vendor vite.config.js \
     .env .env.example .git .editorconfig .gitattributes .gitignore
