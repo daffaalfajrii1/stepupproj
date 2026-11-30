@@ -20,7 +20,11 @@
                 <div class="glass preview">
                     <div class="browser-bar">
                         <i></i><i></i><i></i>
-                        <span>{{ $host }}</span>
+                        @if ($live)
+                            <a class="preview-host" href="{{ $live }}" target="_blank" rel="noopener noreferrer">{{ $host }}</a>
+                        @else
+                            <span class="preview-host">{{ $host }}</span>
+                        @endif
                         @if ($live && $cover)
                             <button type="button" data-preview-toggle aria-pressed="false">Lihat gambar</button>
                         @endif

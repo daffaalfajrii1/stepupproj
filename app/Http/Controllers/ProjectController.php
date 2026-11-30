@@ -109,11 +109,89 @@ class ProjectController extends Controller
 
         $html = preg_replace('/<meta[^>]+http-equiv=["\'](?:content-security-policy|x-frame-options)["\'][^>]*>/i', '', $html) ?? $html;
 
+        $html = $this->inlineStylesheets($html, $pageUrl);
+
         if (preg_match('/<head[^>]*>/i', $html)) {
             return preg_replace('/<head([^>]*)>/i', '<head$1>'.$base, $html, 1) ?? $html;
         }
 
         return $base.$html;
+    }
+
+    private function inlineStylesheets(string $html, string $pageUrl): string
+    {
+        $count = 0;
+        $inlined = preg_replace_callback(
+            '/<link\b[^>]*\brel=["\'][^"\']*\bstylesheet\b[^"\']*["\'][^>]*>/i',
+            function (array $match) use ($pageUrl, &$count): string {
+                if ($count >= 6 || ! preg_match('/\bhref=["\']([^"\']+)["\']/i', $match[0], $href)) {
+                    return $match[0];
+                }
+                $cssUrl = $this->resolveUrl($pageUrl, html_entity_decode($href[1], ENT_QUOTES));
+                $css = $cssUrl ? $this->fetchStylesheet($cssUrl) : null;
+                if ($css === null) {
+                    return $match[0];
+                }
+                $count++;
+
+                return '<style>'.$css.'</style>';
+            },
+            $html
+        );
+
+        return $inlined ?? $html;
+    }
+
+    private function fetchStylesheet(string $cssUrl, int $hop = 0): ?string
+    {
+        if ($hop > 3) {
+            return null;
+        }
+        try {
+            $response = Http::withOptions(['allow_redirects' => false])
+                ->timeout(8)
+                ->withHeaders(['Accept' => 'text/css,*/*;q=0.1'])
+                ->get($cssUrl);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (in_array($response->status(), [301, 302, 303, 307, 308], true)) {
+            $next = $this->resolveUrl($cssUrl, (string) $response->header('Location'));
+
+            return $next ? $this->fetchStylesheet($next, $hop + 1) : null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $body = $response->body();
+        if ($body === '' || strlen($body) > 500_000) {
+            return null;
+        }
+
+        return $this->absolutizeCss($body, $cssUrl);
+    }
+
+    private function absolutizeCss(string $css, string $cssUrl): string
+    {
+        $css = str_ireplace('</style', '<\\/style', $css);
+        $rewritten = preg_replace_callback(
+            '/url\(\s*([\'"]?)([^\'")]+)\1\s*\)/i',
+            function (array $match) use ($cssUrl): string {
+                $raw = trim($match[2]);
+                if ($raw === '' || str_starts_with($raw, 'data:') || str_starts_with($raw, '#')) {
+                    return $match[0];
+                }
+                $absolute = $this->resolveUrl($cssUrl, $raw);
+
+                return $absolute ? 'url("'.$absolute.'")' : $match[0];
+            },
+            $css
+        );
+
+        return $rewritten ?? $css;
     }
 
     private function previewMessage(string $message)
