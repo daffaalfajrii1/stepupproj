@@ -65,10 +65,6 @@
                 <div class="gallery-wrap">
                     <div class="gallery-bar">
                         <h2>Galeri</h2>
-                        <div class="gallery-nav">
-                            <button type="button" data-gallery-prev aria-label="Gambar sebelumnya">←</button>
-                            <button type="button" data-gallery-next aria-label="Gambar berikutnya">→</button>
-                        </div>
                     </div>
                     <div class="gallery" data-gallery>
                         @foreach ($project->gallery as $path)
@@ -99,7 +95,14 @@
         </div>
     </article>
     <dialog id="lightbox">
-        <form method="dialog"><button class="btn btn-light" type="submit">Tutup</button></form>
-        <img alt="">
+        <div class="lightbox-top">
+            <p data-lightbox-count></p>
+            <form method="dialog"><button class="btn btn-light" type="submit">Tutup</button></form>
+        </div>
+        <div class="lightbox-frame">
+            <button type="button" data-lightbox-prev aria-label="Gambar sebelumnya">←</button>
+            <img alt="">
+            <button type="button" data-lightbox-next aria-label="Gambar berikutnya">→</button>
+        </div>
     </dialog>
 @endsection

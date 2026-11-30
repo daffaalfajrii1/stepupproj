@@ -142,35 +142,45 @@ document.querySelector('[data-preview-toggle]')?.addEventListener('click', (even
 });
 
 const dialog = document.getElementById('lightbox');
-document.querySelectorAll('[data-lightbox]').forEach((button) => {
-    button.addEventListener('click', () => {
-        const image = dialog.querySelector('img');
-        image.src = button.dataset.lightbox;
-        image.alt = button.querySelector('img')?.alt || 'Galeri';
-        dialog.showModal();
-    });
-});
+const shots = [...document.querySelectorAll('[data-lightbox]')];
+if (dialog && shots.length) {
+    const image = dialog.querySelector('img');
+    const count = dialog.querySelector('[data-lightbox-count]');
+    const prev = dialog.querySelector('[data-lightbox-prev]');
+    const next = dialog.querySelector('[data-lightbox-next]');
+    let index = 0;
 
-document.querySelectorAll('[data-gallery]').forEach((strip) => {
-    const wrap = strip.closest('.gallery-wrap');
-    const prev = wrap?.querySelector('[data-gallery-prev]');
-    const next = wrap?.querySelector('[data-gallery-next]');
-    const distance = () => {
-        const card = strip.querySelector('.shot');
-        if (!card) return strip.clientWidth;
-        const styles = getComputedStyle(strip);
-        return card.getBoundingClientRect().width + parseFloat(styles.columnGap || styles.gap || 16);
+    const show = (nextIndex) => {
+        index = nextIndex;
+        const shot = shots[index];
+        image.src = shot.dataset.lightbox;
+        image.alt = shot.querySelector('img')?.alt || 'Galeri';
+        if (count) count.textContent = `${index + 1} / ${shots.length}`;
+        if (prev) prev.disabled = index === 0;
+        if (next) next.disabled = index === shots.length - 1;
+        if (!dialog.open) dialog.showModal();
     };
-    const sync = () => {
-        const max = strip.scrollWidth - strip.clientWidth - 2;
-        if (prev) prev.disabled = strip.scrollLeft <= 2;
-        if (next) next.disabled = strip.scrollLeft >= max;
-    };
-    prev?.addEventListener('click', () => strip.scrollBy({ left: -distance(), behavior: 'smooth' }));
-    next?.addEventListener('click', () => strip.scrollBy({ left: distance(), behavior: 'smooth' }));
-    strip.addEventListener('scroll', sync, { passive: true });
-    sync();
-});
+
+    shots.forEach((shot, shotIndex) => {
+        shot.addEventListener('click', () => show(shotIndex));
+    });
+    prev?.addEventListener('click', () => { if (index > 0) show(index - 1); });
+    next?.addEventListener('click', () => { if (index < shots.length - 1) show(index + 1); });
+    dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft' && index > 0) show(index - 1);
+        if (event.key === 'ArrowRight' && index < shots.length - 1) show(index + 1);
+    });
+
+    let startX = 0;
+    dialog.addEventListener('touchstart', (event) => {
+        startX = event.changedTouches[0].clientX;
+    }, { passive: true });
+    dialog.addEventListener('touchend', (event) => {
+        const delta = event.changedTouches[0].clientX - startX;
+        if (delta > 40 && index > 0) show(index - 1);
+        if (delta < -40 && index < shots.length - 1) show(index + 1);
+    }, { passive: true });
+}
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hangs = [...document.querySelectorAll('.hang')];
