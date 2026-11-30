@@ -51,6 +51,10 @@ if [[ -f "$ROOT/public/artisan" ]]; then
     exit 1
 fi
 
+# uploads di folder web harus folder sungguhan, bukan tautan ke dirinya sendiri.
+if [[ -L "$PUBLIC_HTML/uploads" ]]; then
+    rm -f "$PUBLIC_HTML/uploads"
+fi
 mkdir -p "$PUBLIC_HTML/uploads"
 
 if command -v rsync >/dev/null 2>&1; then
@@ -61,6 +65,16 @@ if command -v rsync >/dev/null 2>&1; then
 else
     find "$ROOT/public" -mindepth 1 -maxdepth 1 ! -name uploads -exec cp -a {} "$PUBLIC_HTML/" \;
 fi
+
+# Salinan aplikasi yang tersasar di folder web. Subdomain (b1lboard) dan unggahan tidak ikut terhapus.
+for junk in \
+    app artisan bootstrap composer.json composer.lock config database deploy.sh \
+    design-system package.json phpunit.xml public README.md resources routes \
+    scripts storage tests vendor vite.config.js \
+    .env .env.example .git .editorconfig .gitattributes .gitignore
+do
+    rm -rf "$PUBLIC_HTML/$junk"
+done
 
 chmod 755 "$PUBLIC_HTML" "$PUBLIC_HTML/css" "$PUBLIC_HTML/js" 2>/dev/null || true
 chmod 644 "$PUBLIC_HTML/index.php" "$PUBLIC_HTML/.htaccess" 2>/dev/null || true
