@@ -151,6 +151,27 @@ document.querySelectorAll('[data-lightbox]').forEach((button) => {
     });
 });
 
+document.querySelectorAll('[data-gallery]').forEach((strip) => {
+    const wrap = strip.closest('.gallery-wrap');
+    const prev = wrap?.querySelector('[data-gallery-prev]');
+    const next = wrap?.querySelector('[data-gallery-next]');
+    const distance = () => {
+        const card = strip.querySelector('.shot');
+        if (!card) return strip.clientWidth;
+        const styles = getComputedStyle(strip);
+        return card.getBoundingClientRect().width + parseFloat(styles.columnGap || styles.gap || 16);
+    };
+    const sync = () => {
+        const max = strip.scrollWidth - strip.clientWidth - 2;
+        if (prev) prev.disabled = strip.scrollLeft <= 2;
+        if (next) next.disabled = strip.scrollLeft >= max;
+    };
+    prev?.addEventListener('click', () => strip.scrollBy({ left: -distance(), behavior: 'smooth' }));
+    next?.addEventListener('click', () => strip.scrollBy({ left: distance(), behavior: 'smooth' }));
+    strip.addEventListener('scroll', sync, { passive: true });
+    sync();
+});
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hangs = [...document.querySelectorAll('.hang')];
 const flipCard = (card) => {

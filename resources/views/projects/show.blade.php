@@ -62,15 +62,24 @@
                 <div class="glass prose detail-body">{!! nl2br(e($project->body)) !!}</div>
             @endif
             @if (is_array($project->gallery) && count($project->gallery))
-                <div class="gallery">
-                    @foreach ($project->gallery as $path)
-                        @php $src = \App\Support\Media::url($path); @endphp
-                        @if ($src)
-                            <button type="button" class="shot" data-lightbox="{{ $src }}">
-                                <img src="{{ $src }}" alt="Galeri {{ $project->title }}">
-                            </button>
-                        @endif
-                    @endforeach
+                <div class="gallery-wrap">
+                    <div class="gallery-bar">
+                        <h2>Galeri</h2>
+                        <div class="gallery-nav">
+                            <button type="button" data-gallery-prev aria-label="Gambar sebelumnya">←</button>
+                            <button type="button" data-gallery-next aria-label="Gambar berikutnya">→</button>
+                        </div>
+                    </div>
+                    <div class="gallery" data-gallery>
+                        @foreach ($project->gallery as $path)
+                            @php $src = \App\Support\Media::url($path); @endphp
+                            @if ($src)
+                                <button type="button" class="shot" data-lightbox="{{ $src }}">
+                                    <img src="{{ $src }}" alt="Galeri {{ $project->title }}">
+                                </button>
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
             @endif
             @if ($more->isNotEmpty())

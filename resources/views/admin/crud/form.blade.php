@@ -45,7 +45,10 @@
                                 @foreach ($item->gallery as $path)
                                     <label class="thumb-check">
                                         <img src="{{ \App\Support\Media::url($path) }}" alt="">
-                                        <input type="checkbox" name="remove_gallery[]" value="{{ $path }}"> Hapus
+                                        <span class="thumb-remove">
+                                            <input type="checkbox" name="remove_gallery[]" value="{{ $path }}">
+                                            Hapus
+                                        </span>
                                     </label>
                                 @endforeach
                             </div>
