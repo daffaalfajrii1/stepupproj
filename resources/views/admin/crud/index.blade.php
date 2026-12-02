@@ -14,15 +14,19 @@
         <table>
             <thead>
                 <tr>
+                    @if ($sortable)<th class="drag-col"><span class="sr-only">Urutan</span></th>@endif
                     @foreach ($columns as $column)
                         <th>{{ $column['label'] }}</th>
                     @endforeach
                     <th>Aksi</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody @if($sortable) data-sortable data-sort-url="{{ route($route.'.reorder') }}" @endif>
                 @forelse ($items as $item)
-                    <tr>
+                    <tr @if($sortable) data-id="{{ $item->id }}" @endif>
+                        @if ($sortable)
+                            <td class="drag-col"><button type="button" class="drag-handle" draggable="true" aria-label="Geser urutan">⋮⋮</button></td>
+                        @endif
                         @foreach ($columns as $column)
                             <td>
                                 @if (($column['type'] ?? '') === 'image')
@@ -46,7 +50,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="{{ count($columns) + 1 }}">Belum ada data.</td></tr>
+                    <tr><td colspan="{{ count($columns) + 1 + ($sortable ? 1 : 0) }}">Belum ada data.</td></tr>
                 @endforelse
             </tbody>
         </table>

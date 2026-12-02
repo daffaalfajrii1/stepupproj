@@ -32,6 +32,16 @@ abstract class CrudController extends Controller
         return false;
     }
 
+    protected function listQuery()
+    {
+        return $this->model()::query()->latest('id');
+    }
+
+    protected function sortable(): bool
+    {
+        return false;
+    }
+
     protected function columns(): array
     {
         return [
@@ -50,11 +60,12 @@ abstract class CrudController extends Controller
         $model = $this->model();
 
         return view('admin.crud.index', [
-            'items' => $model::query()->latest('id')->get(),
+            'items' => $this->listQuery()->get(),
             'title' => $this->title(),
             'hint' => $this->hint(),
             'route' => $this->routeName(),
             'columns' => $this->columns(),
+            'sortable' => $this->sortable(),
         ]);
     }
 

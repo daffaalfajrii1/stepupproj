@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') — {{ $site['site_name'] ?? 'StepUp' }}</title>
     <link rel="icon" href="{{ \App\Support\Media::url($site['logo'] ?? null) ?: asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">

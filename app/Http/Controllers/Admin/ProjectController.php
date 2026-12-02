@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Project;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProjectController extends CrudController
 {
@@ -25,7 +26,31 @@ class ProjectController extends CrudController
 
     protected function hint(): string
     {
-        return 'Kartu ini tampil di tab Proyek. Detail memuat cerita, galeri, dan live preview.';
+        return 'Seret gagang di kiri untuk mengubah urutan. Baris paling atas tampil pertama di situs.';
+    }
+
+    protected function sortable(): bool
+    {
+        return true;
+    }
+
+    protected function listQuery()
+    {
+        return Project::query()->ordered();
+    }
+
+    public function reorder(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('projects', 'id')],
+        ])['ids'];
+
+        foreach (array_values($ids) as $index => $id) {
+            Project::query()->whereKey($id)->update(['sort_order' => $index + 1]);
+        }
+
+        return response()->json(['ok' => true]);
     }
 
     protected function uploadDir(): string

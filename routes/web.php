@@ -49,6 +49,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('inquiries/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('inquiries.destroy');
 
         Route::resource('members', MemberController::class)->except(['show']);
+        Route::post('projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::resource('projects', AdminProjectController::class)->except(['show']);
         Route::resource('certificates', CertificateController::class)->except(['show']);
         Route::resource('achievements', AchievementController::class)->except(['show']);

@@ -15,6 +15,11 @@ class Project extends Model
         'is_featured', 'is_published', 'sort_order',
     ];
 
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderByDesc('id');
+    }
+
     protected function casts(): array
     {
         return [
